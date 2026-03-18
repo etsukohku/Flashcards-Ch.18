@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>みんなの日本語 18課 · スマートフラッシュカード</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Helvetica Neue', 'Hiragino Sans', 'Noto Sans', system-ui, sans-serif;
+            background-color: #121212;  /* dark background */
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .card-container {
+            width: 100%;
+            max-width: 700px;
+            background: #1e1e1e;        /* slightly lighter dark for card */
+            border-radius: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8), 0 0 0 1px #3a3a3a inset;
+            padding: 30px 24px 36px;
+            color: #f0f0f0;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .title {
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            background: linear-gradient(130deg, #ffb347, #ffd966);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 2px 5px rgba(255,180,70,0.2);
+        }
+
+        .lang-toggle {
+            background: #2a2a2a;
+            border: 1px solid #4a4a4a;
+            border-radius: 60px;
+            padding: 4px;
+            display: flex;
+            gap: 6px;
+        }
+
+        .lang-btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            background: transparent;
+            color: #aaa;
+            transition: 0.2s;
+        }
+
+        .lang-btn.active {
+            background: #ffb347;
+            color: #121212;
+            box-shadow: 0 2px 8px #ffb34780;
+        }
+
+        .main-card {
+            background: #252525;
+            border-radius: 36px;
+            padding: 40px 20px;
+            margin-bottom: 32px;
+            border: 1px solid #444;
+            box-shadow: inset 0 2px 5px #0a0a0a, 0 12px 18px -8px black;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.2s;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .main-card:hover {
+            transform: scale(1.01);
+            box-shadow: inset 0 2px 5px #0a0a0a, 0 18px 25px -10px black;
+            border-color: #ffb34755;
+        }
+
+        .question-side, .answer-side {
+            width: 100%;
+        }
+
+        .word-jp {
+            font-size: 4.2rem;
+            font-weight: 600;
+            line-height: 1.3;
+            margin-bottom: 12px;
+            color: #ffe8c7;
+        }
+
+        .word-en {
+            font-size: 2.2rem;
+            color: #b0d0ff;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+
+        .sentence-box {
+            margin-top: 28px;
+            background: #1f2a2f;
+            padding: 20px 16px;
+            border-radius: 28px;
+            border-left: 6px solid #ffb347;
+            text-align: left;
+            width: 100%;
+        }
+
+        .sentence-jp {
+            font-size: 1.4rem;
+            font-weight: 400;
+            color: #f5e6d3;
+            margin-bottom: 10px;
+            word-break: break-word;
+        }
+
+        .sentence-en {
+            font-size: 1.1rem;
+            color: #b8c7dd;
+            font-style: italic;
+            border-top: 1px dashed #4a4a4a;
+            padding-top: 10px;
+        }
+
+        .badge-hint {
+            font-size: 1rem;
+            color: #ffb347;
+            margin-top: 10px;
+            background: #2b2b2b;
+            padding: 6px 18px;
+            border-radius: 50px;
+            display: inline-block;
+        }
+
+        .action-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin: 24px 0 14px;
+        }
+
+        .difficulty-btn {
+            background: #2d2d2d;
+            border: none;
+            border-radius: 60px;
+            padding: 14px 22px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #ddd;
+            box-shadow: 0 5px 0 #0f0f0f;
+            transition: 0.08s linear;
+            cursor: pointer;
+            flex: 1 0 120px;
+            border: 1px solid #4b4b4b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .difficulty-btn.hard {
+            background: #562b2b;
+            color: #ffaaaa;
+            border-color: #a13d3d;
+        }
+
+        .difficulty-btn.unsure {
+            background: #5a4c2c;
+            color: #ffd966;
+            border-color: #ad8b42;
+        }
+
+        .difficulty-btn.easy {
+            background: #1d4c2b;
+            color: #a5e0af;
+            border-color: #2d8040;
+        }
+
+        .difficulty-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #0f0f0f;
+        }
+
+        .progress-note {
+            text-align: center;
+            color: #888;
+            margin-top: 24px;
+            font-size: 0.95rem;
+            border-top: 1px solid #333;
+            padding-top: 20px;
+        }
+
+        .progress-note span {
+            color: #ffb347;
+            font-weight: 600;
+        }
+
+        .footer-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95rem;
+            color: #aaa;
+        }
+
+        .restart-btn {
+            background: none;
+            border: 1px solid #4a4a4a;
+            color: #ccc;
+            padding: 8px 22px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .restart-btn:hover {
+            background: #333;
+            border-color: #ffb347;
+            color: white;
+        }
+
+        /* hidden utility */
+        .hidden {
+            display: none !important;
+        }
+
+        .instruction {
+            font-size: 0.9rem;
+            color: #9a9a9a;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+<div class="card-container">
+    <!-- header: title + toggle -->
+    <div class="header">
+        <div class="title">📘 第18課 · フラッシュカード</div>
+        <div class="lang-toggle" id="langToggle">
+            <button class="lang-btn active" id="btnJpToEn">日本語 → English</button>
+            <button class="lang-btn" id="btnEnToJp">English → 日本語</button>
+        </div>
+    </div>
+
+    <!-- main flashcard area (click to reveal) -->
+    <div class="main-card" id="flashcard">
+        <div id="questionArea" class="question-side">
+            <div class="word-jp" id="qWord">...</div>
+            <div class="badge-hint">👆 タップで答えを表示</div>
+        </div>
+        <div id="answerArea" class="answer-side hidden">
+            <div class="word-en" id="aTranslation">...</div>
+            <div class="sentence-box">
+                <div class="sentence-jp" id="aSentenceJp">...</div>
+                <div class="sentence-en" id="aSentenceEn">...</div>
+            </div>
+            <div class="badge-hint">🔽 習得度を選んでください</div>
+        </div>
+    </div>
+
+    <!-- difficulty buttons (shown only after answer revealed) -->
+    <div class="action-row" id="difficultyRow">
+        <button class="difficulty-btn hard" data-level="hard" id="btnHard">🔴 むずかしい</button>
+        <button class="difficulty-btn unsure" data-level="unsure" id="btnUnsure">🟡 ちょっと不安</button>
+        <button class="difficulty-btn easy" data-level="easy" id="btnEasy">🟢 簡単</button>
+    </div>
+
+    <!-- progress indicator -->
+    <div class="progress-note">
+        <span id="cardCounter">0 / 0</span> · 次のむずかしい単語はあと<span id="nextHard">0</span> · 不安単語あと<span id="nextUnsure">0</span>
+    </div>
+
+    <!-- footer: reset -->
+    <div class="footer-controls">
+        <div class="instruction">⭐ 間隔: むずかしい=3, 不安=7, 簡単=25</div>
+        <button class="restart-btn" id="restartBtn">🔄 最初から</button>
+    </div>
+</div>
+
+<script>
+(function() {
+    // ---------- みんなの日本語 18課 単語リスト (語彙＋例文) ----------
+    const vocabData = [
+        { jp: "のります", en: "ride / board", sampleJp: "毎日 でんしゃに のります。", sampleEn: "I ride the train every day." },
+        { jp: "おります", en: "get off", sampleJp: "つぎの えきで おります。", sampleEn: "I get off at the next station." },
+        { jp: "のりかえます", en: "transfer (trains)", sampleJp: "しんじゅくで のりかえます。", sampleEn: "I will transfer at Shinjuku." },
+        { jp: "ちゅうしゃします", en: "park", sampleJp: "ここに くるまを ちゅうしゃします。", sampleEn: "I park the car here." },
+        { jp: "あるきます", en: "walk", sampleJp: "がっこうまで あるきます。", sampleEn: "I walk to school." },
+        { jp: "もちます", en: "carry / hold", sampleJp: "にもつを もちます。", sampleEn: "I carry the luggage." },
+        { jp: "すてます", en: "throw away", sampleJp: "ゴミを すてます。", sampleEn: "I throw away the trash." },
+        { jp: "はらいます", en: "pay", sampleJp: "カードで はらいます。", sampleEn: "I pay by card." },
+        { jp: "さがします", en: "look for", sampleJp: "かぎを さがします。", sampleEn: "I look for my keys." },
+        { jp: "まちます", en: "wait", sampleJp: "ともだちを まちます。", sampleEn: "I wait for a friend." },
+        { jp: "ふとります", en: "gain weight", sampleJp: "ちょうこく ふとりました。", sampleEn: "I gained weight last year." },
+        { jp: "やせます", en: "lose weight", sampleJp: "うんどうで やせます。", sampleEn: "I lose weight through exercise." },
+        { jp: "かぜを ひきます", en: "catch a cold", sampleJp: "ふゆに かぜを ひきます。", sampleEn: "I catch a cold in winter." },
+        { jp: "ねつが でます", en: "have a fever", sampleJp: "ゆうべ ねつが でました。", sampleEn: "I had a fever last night." },
+        { jp: "くすりを のみます", en: "take medicine", sampleJp: "ごはんの あとで くすりを のみます。", sampleEn: "I take medicine after meals." },
+        { jp: "あたまが いたい", en: "head hurts", sampleJp: "あたまが いたいです。", sampleEn: "I have a headache." },
+        { jp: "おなかが いたい", en: "stomach hurts", sampleJp: "なにかの たべもので おなかが いたいです。", sampleEn: "My stomach hurts from something I ate." },
+        { jp: "はが いたい", en: "tooth hurts", sampleJp: "はが いたいので はいしゃに いきます。", sampleEn: "I will go to the dentist because my tooth hurts." }
+    ];
+
+    // ---------- 状態管理 ----------
+    let currentDirection = 'jp2en';      // 'jp2en' or 'en2jp'
+    let showingAnswer = false;           // 現在答えを表示中か？
+    let currentCardId = null;            // 今表示しているカードのvocabインデックス
+
+    // 学習キュー (idのみ)
+    let studyQueue = [];                 // 単語インデックスをランダム順に並べたもの
+    let currentIndex = 0;                // studyQueue上の位置
+
+    // 各単語のインターバル情報 (次に出てくる間隔 単語id -> { interval, nextAppearIndex })
+    // intervalは現在の難易度レベルに基づく (3,7,25) 、nextAppearIndexはキュー上の「次に出る」index
+    let wordProgress = new Array(vocabData.length).fill(null).map(() => ({
+        interval: 7,                      // デフォルトは7 (ちょっと不安)
+        nextAppearIndex: 0                // 後で再計算
+    }));
+
+    // ---------- 補助関数 ----------
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // 初期キュー作成: 全ての単語をシャッフル、各単語のnextAppearIndex = 自身の出現index
+    function buildInitialQueue() {
+        const indices = Array.from({ length: vocabData.length }, (_, i) => i);
+        studyQueue = shuffleArray(indices);
+        // 各単語の「次回登場位置」を現在のキュー位置に設定
+        studyQueue.forEach((wordId, pos) => {
+            wordProgress[wordId].nextAppearIndex = pos;
+        });
+        currentIndex = 0;
+    }
+
+    // 現在の単語idを取得
+    function getCurrentWordId() {
+        if (studyQueue.length === 0) return null;
+        return studyQueue[currentIndex];
+    }
+
+    // 画面更新 (問題/回答状態に従ってUIを書き換え)
+    function renderFlashcard() {
+        const wordId = getCurrentWordId();
+        if (wordId === null) {
+            // 空の場合 (通常ありえない)
+            return;
+        }
+        currentCardId = wordId;
+        const word = vocabData[wordId];
+
+        // 問題領域と回答領域の表示切替
+        const questionDiv = document.getElementById('questionArea');
+        const answerDiv = document.getElementById('answerArea');
+        const difficultyRow = document.getElementById('difficultyRow');
+
+        if (!showingAnswer) {
+            // 問題モード
+            questionDiv.classList.remove('hidden');
+            answerDiv.classList.add('hidden');
+            difficultyRow.style.opacity = '0.5';
+            difficultyRow.style.pointerEvents = 'none';
+            // 問題文言
+            if (currentDirection === 'jp2en') {
+                document.getElementById('qWord').innerText = word.jp;
+            } else {
+                document.getElementById('qWord').innerText = word.en;
+            }
+        } else {
+            // 回答モード
+            questionDiv.classList.add('hidden');
+            answerDiv.classList.remove('hidden');
+            difficultyRow.style.opacity = '1';
+            difficultyRow.style.pointerEvents = 'auto';
+
+            // 答え表示 (directionによって若干変化)
+            if (currentDirection === 'jp2en') {
+                document.getElementById('aTranslation').innerText = word.en;
+            } else {
+                document.getElementById('aTranslation').innerText = word.jp;
+            }
+            // 例文 (常に日本語 + 英訳)
+            document.getElementById('aSentenceJp').innerText = word.sampleJp;
+            document.getElementById('aSentenceEn').innerText = word.sampleEn;
+        }
+
+        // カウンター更新
+        document.getElementById('cardCounter').innerText = `${currentIndex+1} / ${studyQueue.length}`;
+
+        // 次のハード・不安単語までの残り表示 (簡易表示: 先頭から検索)
+        let nextHard = '—', nextUnsure = '—';
+        for (let i = currentIndex + 1; i < studyQueue.length; i++) {
+            const wId = studyQueue[i];
+            if (wordProgress[wId].interval === 3 && nextHard === '—') {
+                nextHard = i - currentIndex;
+            }
+            if (wordProgress[wId].interval === 7 && nextUnsure === '—') {
+                nextUnsure = i - currentIndex;
+            }
+            if (nextHard !== '—' && nextUnsure !== '—') break;
+        }
+        document.getElementById('nextHard').innerText = (nextHard === '—') ? '-' : nextHard;
+        document.getElementById('nextUnsure').innerText = (nextUnsure === '—') ? '-' : nextUnsure;
+    }
+
+    // 難易度ボタンを押したとき：現在の単語を新しいintervalで将来に移動させる
+    function handleDifficulty(level) {
+        if (!showingAnswer || currentCardId === null) return;
+
+        const wordId = currentCardId;
+        let newInterval = 7;  // default unsure
+        if (level === 'hard') newInterval = 3;
+        else if (level === 'easy') newInterval = 25;
+
+        // 現在の単語のintervalを更新
+        wordProgress[wordId].interval = newInterval;
+
+        // 現在の位置を覚えておく
+        const oldIndex = currentIndex;
+        const currentWordId = studyQueue[oldIndex];
+
+        // 未来の再登場位置を計算 (最低でもoldIndex+1, 最大で末尾)
+        // 間隔が3なら 3つ後ろに挿入 (ただし同じ場所は避ける)
+        let targetPosition = oldIndex + newInterval;
+        if (targetPosition >= studyQueue.length) {
+            targetPosition = studyQueue.length - 1;  // 最終要素の手前にする (可能なら)
+        }
+        if (targetPosition <= oldIndex) targetPosition = oldIndex + 1; // 最低1つは進める
+
+        // キューから現在の単語を削除
+        studyQueue.splice(oldIndex, 1);
+
+        // targetPosition に挿入 (クランプ)
+        const insertPos = Math.min(targetPosition, studyQueue.length);
+        studyQueue.splice(insertPos, 0, currentWordId);
+
+        // すべての単語の nextAppearIndex を再計算 (使わないが一応)
+        studyQueue.forEach((id, idx) => {
+            wordProgress[id].nextAppearIndex = idx;
+        });
+
+        // currentIndex は oldIndex を維持 (次の単語は削除後の同じ位置)
+        // ただし oldIndex が studyQueue 長より大きくなったら最終
+        if (oldIndex >= studyQueue.length) {
+            currentIndex = studyQueue.length - 1;
+        } else {
+            currentIndex = oldIndex;  // 次の単語が同じindexに来ている
+        }
+
+        // 回答を閉じて次の単語 (問題面)
+        showingAnswer = false;
+        renderFlashcard();
+    }
+
+    // リスタート
+    function restartSession() {
+        // 進捗リセット (intervalデフォルト7, next再計算)
+        wordProgress = new Array(vocabData.length).fill(null).map(() => ({
+            interval: 7,
+            nextAppearIndex: 0
+        }));
+        buildInitialQueue();      // ランダムキュー＋next設定
+        showingAnswer = false;
+        currentCardId = null;
+        renderFlashcard();
+    }
+
+    // 言語切り替え
+    function setDirection(dir) {
+        currentDirection = dir;
+        // 表示中のカードを即時リフレッシュ (問題文を切り替え)
+        if (!showingAnswer) {
+            // 問題面のみ変更
+            const wordId = getCurrentWordId();
+            if (wordId !== null) {
+                const word = vocabData[wordId];
+                if (currentDirection === 'jp2en') {
+                    document.getElementById('qWord').innerText = word.jp;
+                } else {
+                    document.getElementById('qWord').innerText = word.en;
+                }
+            }
+        } else {
+            // 回答面も変更
+            const wordId = getCurrentWordId();
+            if (wordId !== null) {
+                const word = vocabData[wordId];
+                if (currentDirection === 'jp2en') {
+                    document.getElementById('aTranslation').innerText = word.en;
+                } else {
+                    document.getElementById('aTranslation').innerText = word.jp;
+                }
+                // 例文はそのまま
+            }
+        }
+    }
+
+    // ---------- イベント設定 ----------
+    document.addEventListener('DOMContentLoaded', function() {
+        // 初期化
+        restartSession();
+
+        // カードクリック (表/裏)
+        document.getElementById('flashcard').addEventListener('click', function(e) {
+            // クリックがボタンまで伝播しないように制御は特にしない (動作は単純に反転)
+            if (!showingAnswer) {
+                showingAnswer = true;
+                renderFlashcard();
+            }
+            // もし答え表示中にクリックしても何もしない (その他のボタンで操作)
+        });
+
+        // 難易度ボタン
+        document.getElementById('btnHard').addEventListener('click', function() {
+            handleDifficulty('hard');
+        });
+        document.getElementById('btnUnsure').addEventListener('click', function() {
+            handleDifficulty('unsure');
+        });
+        document.getElementById('btnEasy').addEventListener('click', function() {
+            handleDifficulty('easy');
+        });
+
+        // 言語トグル
+        document.getElementById('btnJpToEn').addEventListener('click', function() {
+            document.getElementById('btnJpToEn').classList.add('active');
+            document.getElementById('btnEnToJp').classList.remove('active');
+            setDirection('jp2en');
+        });
+        document.getElementById('btnEnToJp').addEventListener('click', function() {
+            document.getElementById('btnEnToJp').classList.add('active');
+            document.getElementById('btnJpToEn').classList.remove('active');
+            setDirection('en2jp');
+        });
+
+        // リスタート
+        document.getElementById('restartBtn').addEventListener('click', function() {
+            restartSession();
+        });
+
+        // 最初は難易度ボタンを操作不能に (見た目)
+        document.getElementById('difficultyRow').style.opacity = '0.5';
+        document.getElementById('difficultyRow').style.pointerEvents = 'none';
+    });
+})();
+</script>
+</body>
+</html>
